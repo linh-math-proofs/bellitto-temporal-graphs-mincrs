@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Every Instance of MinCRS Admits a Simple Optimal Solution (Bellitto et al. 2026)"
+  description: >-
+    Complete, sorry-free Lean 4 / Mathlib formalization proving the Section 5 conjecture of Bellitto,
+    Bouton Popper, Cauvi, Escoffier, and Maistre-Matus ("Designing Sparse Temporal Graphs Satisfying
+    Connectivity Requirements", SAND 2026, arXiv:2604.27227): every instance of Minimum Connectivity
+    Requirement Satisfiability (MinCRS) on a loopless request digraph admits a simple optimal temporal
+    graph (at most one appearance time per unordered vertex pair).
+  authors:
+    - "Linh V. H. Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Linh V. H. Le"
+
+classification:
+  arxiv: ["math.CO", "cs.DM"]
+  msc2020: ["05C40", "05C82"]
+
+sources:
+  - title: "Every Instance of Minimum Connectivity Requirement Satisfiability Admits a Simple Optimal Solution"
+    authors:
+      - "Linh V. H. Le"
+    id: "url:https://github.com/linhle123/bellitto-temporal-graphs-mincrs"
+    type: "original-proof"
+    location: "https://github.com/linhle123/bellitto-temporal-graphs-mincrs/blob/main/NOTE.pdf"
+    relationship: "other"
+    note: "Accompanying 1-2 page mathematical note NOTE.pdf at the repository root."
+    license: "Apache-2.0"
+  - title: "Designing Sparse Temporal Graphs Satisfying Connectivity Requirements"
+    authors:
+      - "Thomas Bellitto"
+      - "Jules Bouton Popper"
+      - "Justine Cauvi"
+      - "Bruno Escoffier"
+      - "Raphaëlle Maistre-Matus"
+    id: "arxiv:2604.27227"
+    type: "paper"
+    location: "https://arxiv.org/abs/2604.27227"
+    relationship: "background"
+    note: "Poses the Section 5 conjecture on simple optimal solutions for MinCRS."
+    license: "unknown"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete, sorry-free Lean 4 proof over Mathlib alone (axioms propext, Classical.choice, Quot.sound)
+    settling BBCEM2604.main_target with BBCEM2604.answer = true.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude (Anthropic)"
+        - "Gemini (Google DeepMind)"
+      framework: "AI-assisted theorem proving and Lean 4 formalization"
+      tool_setup: "AI-assisted proof search and Lean 4.35.0 formalization verified with Comparator and NanoDa."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Linux workstation"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: "Mechanically verified with lake build, leanchecker, and Comparator + NanoDa."
+
+fidelity:
+  divergences: "None; formalizes temporal graphs, strict journeys, and MinCRS directly following Section 2 and Section 5 of arXiv:2604.27227."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Linh V. H. Le"
+  notes: "Audited line-by-line against arXiv:2604.27227v1 Section 2 and Section 5."
+
+alignment:
+  namespace: "BBCEM2604"
+  statements:
+    - source: "Section 5 conjecture: every instance of MinCRS admits a simple optimal solution"
+      lean: "BBCEM2604.main_target"
+      module: "Challenge"
+      status: "proved"
+      note: "Proved positively (BBCEM2604.answer = true) in Solution.lean via CallSimplify.lean."
+
+acknowledgements: >-
+  Conjecture posed by Thomas Bellitto, Jules Bouton Popper, Justine Cauvi, Bruno Escoffier, and
+  Raphaëlle Maistre-Matus (2026). Built on Lean 4 and Mathlib.

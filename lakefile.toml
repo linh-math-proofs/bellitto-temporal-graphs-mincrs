@@ -1,0 +1,38 @@
+name = "bellitto_mincrs"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Defs", "CallBase", "GraphBridge", "CallSimplify", "Challenge", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Defs"
+roots = ["Defs"]
+
+[[lean_lib]]
+name = "CallBase"
+roots = ["CallBase"]
+
+[[lean_lib]]
+name = "GraphBridge"
+roots = ["GraphBridge"]
+
+[[lean_lib]]
+name = "CallSimplify"
+roots = ["CallSimplify"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

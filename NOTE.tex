@@ -1,0 +1,96 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Every Instance of Minimum Connectivity Requirement Satisfiability Admits a Simple Optimal Solution},
+  pdfauthor={Linh V. H. Le}
+}
+
+\newtheorem{theorem}{Theorem}
+
+\title[Simple Optimal Solutions for MinCRS]{Every Instance of Minimum Connectivity Requirement Satisfiability Admits a Simple Optimal Solution}
+\author{Linh V. H. Le}
+\email{vhlinhle@gmail.com}
+\date{December 2026}
+\subjclass[2020]{05C82, 68R10, 05C40}
+
+\begin{document}
+
+\begin{abstract}
+In SAND 2026 (\texttt{arXiv:2604.27227}), Bellitto, Bouton Popper, Cauvi, Escoffier, and Maistre-Matus conjectured that every instance of \textsc{MinCRS} admits an optimal solution in which no unordered pair of vertices appears at more than one time. We prove this conjecture in full: every instance of \textsc{MinCRS} on a loopless request digraph admits a simple optimal temporal graph.
+\end{abstract}
+
+\maketitle
+
+Following~\cite{BBCEM26}, a \emph{temporal graph} $\mathcal{G} = (V, \mathcal{E})$ on a finite vertex set $V$ is a finite set $\mathcal{E}$ of temporal edges $(\{u, v\}, t)$ with distinct endpoints $u \ne v$ in $V$ and time $t \in \mathbb{N}^* = \{1, 2, \dots\}$; $\mathcal{G}$ is \emph{simple} if each unordered pair $\{u, v\}$ occurs in at most one temporal edge of $\mathcal{E}$. A \emph{strict journey} from $u_0$ to $u_k$ ($k \ge 1$) is a walk $u_0, u_1, \dots, u_k$ along temporal edges $(\{u_i, u_{i+1}\}, t_i) \in \mathcal{E}$ with $t_0 < t_1 < \dots < t_{k-1}$, and $\mathrm{Reach}(\mathcal{G})$ is the digraph on $V$ of pairs $(u, v)$ admitting a strict journey from $u$ to $v$. Given a loopless request digraph $R = (V, A)$, \textsc{MinCRS} asks for a temporal graph $\mathcal{G} = (V, \mathcal{E})$ of minimum size $|\mathcal{E}|$ satisfying $A \subseteq \mathrm{Reach}(\mathcal{G})$. Write $[1, \ell] := \{1, \dots, \ell\}$.
+
+\begin{theorem}\label{thm:main}
+Let $\mathcal{G} = (V, \mathcal{E})$ be a temporal graph on $n = |V|$ vertices with $m = |\mathcal{E}|$ temporal edges. There exists a simple temporal graph $\mathcal{G}' = (V, \mathcal{E}')$ with $|\mathcal{E}'| \le m$ such that every $(u, v) \in \mathrm{Reach}(\mathcal{G})$ with $u \ne v$ lies in $\mathrm{Reach}(\mathcal{G}')$. Consequently, every instance $R = (V, A)$ of \textsc{MinCRS} admits a simple optimal solution.
+\end{theorem}
+
+\begin{proof}
+The replacement from $V^* = (V \setminus \{a, b\}) \cup \{c^*\}$ back to $V$ follows the scheme below:
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  box/.style={draw,rounded corners=4pt,inner sep=4.6pt,fill=black!4,font=\footnotesize},
+  arr/.style={->,thick,>=stealth}]
+  \node[font=\footnotesize,anchor=east] at (-0.35,1.1) {Simple list $S$ on $V^*$:};
+  \node[box] (s1) at (1.15,1.1) {$c^*$-free $\{x, y\}$};
+  \node[box,fill=black!9] (f1) at (4.2,1.1) {first $c^*$-edge $\{c^*, w_0\}$};
+  \node[box] (s2) at (7.75,1.1) {later $\{c^*, w\}$ or $\{x, y\}$};
+
+  \node[font=\footnotesize,anchor=east] at (-0.35,-0.25) {Simple list $L'$ on $V$:};
+  \node[box] (l1) at (1.15,-0.25) {unchanged $\{x, y\}$};
+  \node[box,fill=black!9] (b1) at (4.2,-0.25) {$\{b, w_0\},\ \{a, w_0\}$};
+  \node[box] (l2) at (7.75,-0.25) {$\{a, w\}$ or $\{x, y\}$};
+  \node[box,fill=black!9] (end) at (10.35,-0.25) {$\{a, b\}$};
+
+  \draw[arr] (s1) -- (l1);
+  \draw[arr] (f1) -- node[right,font=\scriptsize]{$+1$} (b1);
+  \draw[arr] (s2) -- (l2);
+  \node[font=\scriptsize,text=black!75] at (10.35,0.38) {$+1$ at end};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}[leftmargin=*,itemsep=5pt]
+\item \textbf{Reduction to ordered edge lists.} Order $\mathcal{E}$ by non-decreasing time $t_1 \le \dots \le t_m$ into an edge list $L = (p_1, \dots, p_m)$ on $V$. Starting from $K_{\emptyset}(v) = \{v\}$, let each edge $\{x, y\}$ update $K(x), K(y) \leftarrow K(x) \cup K(y)$. Since journeys are strict ($t_{i_0} < t_{i_1} < \dots$), every $(u, v) \in \mathrm{Reach}(\mathcal{G})$ satisfies $u \in K_L(v)$; conversely, any repeat-free list $L' = (q_1, \dots, q_\ell)$ defines a simple temporal graph $\mathcal{G}' = (V, \mathcal{E}')$ with $\mathcal{E}' = \{(q_j, j) : j \in [1, \ell]\}$ and $(u, v) \in \mathrm{Reach}(\mathcal{G}')$ whenever $u \ne v$ and $u \in K_{L'}(v)$.
+
+\item \textbf{Contraction onto $n - 1$ vertices.} We show by induction on $n$ that every edge list $L$ of length $m$ admits a repeat-free list $L'$ of length $\le m$ with $K_L(v) \subseteq K_{L'}(v)$ for all $v \in V$ (immediate if $n \le 1$ or $L$ is repeat-free). Suppose some edge $\{a, b\}$ occurs at least twice in $L$. Form $V^* = (V \setminus \{a, b\}) \cup \{c^*\}$ ($c^* \notin V$) and let $\pi : V \to V^*$ send $a, b \mapsto c^*$ and fix $V \setminus \{a, b\}$. Deleting all occurrences of $\{a, b\}$ and applying $\pi$ to the remaining edges gives a loopless list $L^*$ on $V^*$ of length $\le m - 2$ satisfying $K_L(v) \subseteq \pi^{-1}(K_{L^*}(\pi(v)))$ by prefix induction (cf.\ Tijdeman, \emph{Nieuw Arch.\ Wisk.}\ 19, 1971). By the induction hypothesis on $V^*$, some repeat-free list $S = (f_1, \dots, f_r)$ on $V^*$ of length $r \le m - 2$ satisfies $K_{L^*}(z) \subseteq K_S(z)$ for all $z \in V^*$.
+
+\item \textbf{Simple uncontraction at cost $\le +2$.} If $c^*$ appears in no edge of $S$, appending $\{a, b\}$ to $S$ gives a repeat-free list $L'$ on $V$ of length $r + 1 < m$. Otherwise let $f_{j_0} = \{c^*, w_0\}$ ($j_0 \in [1, r]$) be the \emph{first} edge of $S$ incident to $c^*$. Obtain $L'$ from $S$ by keeping $c^*$-free edges unchanged, replacing $f_{j_0}$ with $\{b, w_0\}, \{a, w_0\}$, replacing each later $\{c^*, w\}$ ($j > j_0$) with $\{a, w\}$, and appending $\{a, b\}$:
+\begin{itemize}[leftmargin=1.4em,topsep=2pt,itemsep=2pt]
+\item \emph{Length and simplicity:} $|L'| = r + 2 \le m$. Edges inside $V \setminus \{a, b\}$ and edges $\{a, w\}$ are distinct because $S$ is repeat-free, while $b$ appears only in $\{b, w_0\}$ and the final edge $\{a, b\}$.
+\item \emph{Reachability:} Before $j_0$, $K(a)=\{a\}$, $K(b)=\{b\}$, and $K(c^*)=\{c^*\}$. Writing $S_j = (f_1, \dots, f_j)$, at $j_0$ the two edges $\{b, w_0\}, \{a, w_0\}$ give both $a$ and $w_0$ the set
+\[
+\{a, b\} \cup \pi^{-1}\bigl(K_{S_{j_0-1}}(w_0)\bigr) = \pi^{-1}\bigl(K_{S_{j_0}}(c^*)\bigr).
+\]
+Inductively after $f_r$, $K(v) = \pi^{-1}(K_S(\pi(v)))$ holds for every $v \ne b$, and the final edge $\{a, b\}$ copies $a$'s set $\pi^{-1}(K_S(c^*))$ to $b$.\qedhere
+\end{itemize}
+\end{enumerate}
+\end{proof}
+
+\nocite{LeanRepo}
+\section*{Verification and Acknowledgments}
+AI tools alongside formal and computational checks were used in working out and verifying the results in this note.
+
+\begin{thebibliography}{9}
+
+\bibitem{BBCEM26}
+T.~Bellitto, J.~Bouton Popper, J.~Cauvi, B.~Escoffier, and R.~Maistre-Matus,
+\emph{Designing Sparse Temporal Graphs Satisfying Connectivity Requirements},
+in Proc.\ 5th Symposium on Algorithmic Foundations of Dynamic Networks (SAND 2026), LIPIcs, vol.~373, paper~15, 2026 (\texttt{doi:10.4230/LIPIcs.SAND.2026.15}; \texttt{arXiv:2604.27227}).
+
+\bibitem{LeanRepo}
+Companion Lean 4 formalization,
+\url{https://github.com/linhle123/bellitto-temporal-graphs-mincrs}.
+
+\end{thebibliography}
+
+\end{document}
