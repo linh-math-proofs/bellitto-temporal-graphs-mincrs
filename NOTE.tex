@@ -1,5 +1,5 @@
-\documentclass[11pt,reqno]{amsart}
-\usepackage[margin=1in]{geometry}
+\documentclass[reqno]{amsart}
+\usepackage[margin=0.9in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amssymb,mathtools,microtype}
@@ -7,12 +7,14 @@
 \usepackage{enumitem}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt}
 \hypersetup{
   pdftitle={Every Instance of Minimum Connectivity Requirement Satisfiability Admits a Simple Optimal Solution},
   pdfauthor={Linh V. H. Le}
 }
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 
 \title[Simple Optimal Solutions for MinCRS]{Every Instance of Minimum Connectivity Requirement Satisfiability Admits a Simple Optimal Solution}
 \author{Linh V. H. Le}
@@ -23,57 +25,318 @@
 \begin{document}
 
 \begin{abstract}
-In SAND 2026 (\texttt{arXiv:2604.27227}), Bellitto, Bouton Popper, Cauvi, Escoffier, and Maistre-Matus conjectured that every instance of \textsc{MinCRS} admits an optimal solution in which no unordered pair of vertices appears at more than one time. We prove this conjecture in full: every instance of \textsc{MinCRS} on a loopless request digraph admits a simple optimal temporal graph.
+In SAND 2026 (\texttt{arXiv:2604.27227}), Bellitto, Bouton Popper, Cauvi, Escoffier, and Maistre-Matus conjectured that every instance of Minimum Connectivity Requirement Satisfiability (\textsc{MinCRS}) admits a simple optimal solution, i.e., an optimal temporal graph in which no unordered pair of vertices appears at several different times. We prove this conjecture in full by showing that every temporal graph $G = (V, E)$ is dominated in strict-journey reachability between distinct vertices by a simple temporal graph $G' = (V, E')$ with $|E'| \le |E|$.
 \end{abstract}
 
 \maketitle
 
-Following~\cite{BBCEM26}, a \emph{temporal graph} $\mathcal{G} = (V, \mathcal{E})$ on a finite vertex set $V$ is a finite set $\mathcal{E}$ of temporal edges $(\{u, v\}, t)$ with distinct endpoints $u \ne v$ in $V$ and time $t \in \mathbb{N}^* = \{1, 2, \dots\}$; $\mathcal{G}$ is \emph{simple} if each unordered pair $\{u, v\}$ occurs in at most one temporal edge of $\mathcal{E}$. A \emph{strict journey} from $u_0$ to $u_k$ ($k \ge 1$) is a walk $u_0, u_1, \dots, u_k$ along temporal edges $(\{u_i, u_{i+1}\}, t_i) \in \mathcal{E}$ with $t_0 < t_1 < \dots < t_{k-1}$, and $\mathrm{Reach}(\mathcal{G})$ is the digraph on $V$ of pairs $(u, v)$ admitting a strict journey from $u$ to $v$. Given a loopless request digraph $R = (V, A)$, \textsc{MinCRS} asks for a temporal graph $\mathcal{G} = (V, \mathcal{E})$ of minimum size $|\mathcal{E}|$ satisfying $A \subseteq \mathrm{Reach}(\mathcal{G})$. Write $[1, \ell] := \{1, \dots, \ell\}$.
+\section{Definitions and main result}
+
+Following~\cite{BBCEM26}, let $V$ be a finite set of vertices, write $\binom{V}{2} := \{\{u, v\} \subseteq V : u \ne v\}$, and let $\mathbb{N}^* := \{1, 2, \dots\}$. A \emph{temporal edge} on $V$ is a pair $e = (\{u, v\}, t) \in \binom{V}{2} \times \mathbb{N}^*$ with distinct endpoints $u, v \in V$ and \emph{appearance time} $t \in \mathbb{N}^*$. A \emph{temporal graph} is a pair $G = (V, E)$ where $E$ is a finite set of distinct temporal edges on $V$; its cost is $|E|$. A temporal graph $G = (V, E)$ is \emph{simple} if for every pair $\{u, v\} \in \binom{V}{2}$ there is at most one temporal edge in $E$ with endpoints $\{u, v\}$, i.e., $(p_1, t_1), (p_2, t_2) \in E$ and $p_1 = p_2$ imply $t_1 = t_2$.
+
+A \emph{journey} (strict journey) of $G = (V, E)$ from $u$ to $v$ is a nonempty sequence
+\[
+(u_0, u_1, t_0),\ (u_1, u_2, t_1),\ \dots,\ (u_{k-1}, u_k, t_{k-1}) \qquad (k \ge 1)
+\]
+such that $u_0 = u$, $u_k = v$, $(\{u_i, u_{i+1}\}, t_i) \in E$ for every $0 \le i < k$, and $t_0 < t_1 < \dots < t_{k-1}$; we call $t_{k-1}$ the \emph{last time} of the journey. Note that several temporal edges in $E$ may share the same appearance time, and two edges with equal appearance times cannot appear consecutively in a journey. Vertex $v$ is \emph{reachable} from $u$ in $G$ if there exists a journey of $G$ from $u$ to $v$, and the \emph{reachability graph} $\mathrm{Reach}(G)$ is the digraph on $V$ with arc set $\{(u, v) \in V \times V : v \text{ is reachable from } u \text{ in } G\}$.
+
+An instance of \textsc{MinCRS} is a static loopless request digraph $R = (V, A)$, where $A \subseteq \{(u, v) \in V \times V : u \ne v\}$. A temporal graph $G = (V, E)$ on $V$ is a \emph{solution} for $R$ if $A \subseteq \mathrm{Reach}(G)$, and an \emph{optimal solution} for $R$ if $G$ is a solution for $R$ and $|E| \le |E_H|$ for every solution $H = (V, E_H)$ of $R$.
 
 \begin{theorem}\label{thm:main}
-Let $\mathcal{G} = (V, \mathcal{E})$ be a temporal graph on $n = |V|$ vertices with $m = |\mathcal{E}|$ temporal edges. There exists a simple temporal graph $\mathcal{G}' = (V, \mathcal{E}')$ with $|\mathcal{E}'| \le m$ such that every $(u, v) \in \mathrm{Reach}(\mathcal{G})$ with $u \ne v$ lies in $\mathrm{Reach}(\mathcal{G}')$. Consequently, every instance $R = (V, A)$ of \textsc{MinCRS} admits a simple optimal solution.
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]
+\item Let $G = (V, E)$ be a temporal graph. There exists a simple temporal graph $G' = (V, E')$ on $V$ with $|E'| \le |E|$ such that $(u, v) \in \mathrm{Reach}(G)$ implies $(u, v) \in \mathrm{Reach}(G')$ for all $u, v \in V$ with $u \ne v$.
+\item Every instance $R = (V, A)$ of \textsc{MinCRS} admits a simple optimal solution.
+\end{enumerate}
 \end{theorem}
 
+\section{Ordered call lists and equal-time reduction}
+
+Let $V$ be a finite set. A \emph{call list} on $V$ is a finite sequence $L = (p_1, \dots, p_m)$ of unordered pairs $p_i \in \binom{V}{2}$ ($m \ge 0$). Write $|L| := m$, write $()$ for the empty call list, write $L_1 \mathbin{\Vert} L_2$ for concatenation, and call $L$ \emph{repeat-free} if $p_i \ne p_j$ for all $1 \le i < j \le m$. For $e_0 \in \binom{V}{2}$, let $\mathrm{count}_{e_0}(L) := |\{i \in \{1, \dots, m\} : p_i = e_0\}|$.
+
+For any map $K : V \to 2^V$ and any $p = \{x, y\} \in \binom{V}{2}$, define $\mathrm{step}_p^V(K) : V \to 2^V$ by
+\[
+\mathrm{step}_p^V(K)(v) := \begin{cases}
+K(x) \cup K(y) & \text{if } v \in p, \\
+K(v) & \text{if } v \notin p.
+\end{cases}
+\]
+Because $K(x) \cup K(y) = K(y) \cup K(x)$, $\mathrm{step}_p^V(K)$ depends only on the unordered set $p$. For any initial map $K_0 : V \to 2^V$ and call list $L$ on $V$, define $\mathrm{fold}^V(K_0, L) : V \to 2^V$ recursively on $L$ by $\mathrm{fold}^V(K_0, ()) := K_0$ and $\mathrm{fold}^V(K_0, (p) \mathbin{\Vert} M) := \mathrm{fold}^V(\mathrm{step}_p^V(K_0), M)$. Let $I_V : V \to 2^V$ be $I_V(v) := \{v\}$, and define the \emph{knowledge state} of $L$ on $V$ by $K_L^V := \mathrm{fold}^V(I_V, L)$.
+
+\begin{lemma}[Concatenation, prefix monotonicity, and self-knowledge]\label{lem:know-basic}
+Let $V$ be a finite set.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item For every $K_0 : V \to 2^V$ and call lists $L_1, L_2$ on $V$, $\mathrm{fold}^V(K_0, L_1 \mathbin{\Vert} L_2) = \mathrm{fold}^V(\mathrm{fold}^V(K_0, L_1), L_2)$. In particular, $K_{L \mathbin{\Vert} (p)}^V = \mathrm{step}_p^V(K_L^V)$ for every call list $L$ and $p \in \binom{V}{2}$.
+\item For every $K_0 : V \to 2^V$, call list $M$ on $V$, and $v \in V$, $K_0(v) \subseteq \mathrm{fold}^V(K_0, M)(v)$.
+\item For all call lists $L_1, L_2$ on $V$ and $v \in V$, $K_{L_1}^V(v) \subseteq K_{L_1 \mathbin{\Vert} L_2}^V(v)$.
+\item For every call list $L$ on $V$ and $v \in V$, $v \in K_L^V(v)$.
+\end{enumerate}
+\end{lemma}
+
 \begin{proof}
-The replacement from $V^* = (V \setminus \{a, b\}) \cup \{c^*\}$ back to $V$ follows the scheme below:
+(i) By induction on $|L_1|$: if $L_1 = ()$, both sides equal $\mathrm{fold}^V(K_0, L_2)$ since $\mathrm{fold}^V(K_0, ()) = K_0$. If $L_1 = (p) \mathbin{\Vert} M$, then $L_1 \mathbin{\Vert} L_2 = (p) \mathbin{\Vert} (M \mathbin{\Vert} L_2)$, so applying the induction hypothesis to $M$ with initial map $\mathrm{step}_p^V(K_0)$ gives
+\begin{align*}
+\mathrm{fold}^V(K_0, (p) \mathbin{\Vert} M \mathbin{\Vert} L_2)
+  &= \mathrm{fold}^V(\mathrm{step}_p^V(K_0), M \mathbin{\Vert} L_2) \\
+  &= \mathrm{fold}^V(\mathrm{fold}^V(\mathrm{step}_p^V(K_0), M), L_2) = \mathrm{fold}^V(\mathrm{fold}^V(K_0, L_1), L_2).
+\end{align*}
+Setting $K_0 = I_V$, $L_1 = L$, and $L_2 = (p)$ yields $K_{L \mathbin{\Vert} (p)}^V = \mathrm{fold}^V(K_L^V, (p)) = \mathrm{step}_p^V(K_L^V)$.
+
+(ii) First, for any $K : V \to 2^V$, $p = \{x, y\} \in \binom{V}{2}$, and $v \in V$: if $v \notin p$, then $\mathrm{step}_p^V(K)(v) = K(v)$; if $v \in p$, then $v = x$ or $v = y$, so $K(v) \subseteq K(x) \cup K(y) = \mathrm{step}_p^V(K)(v)$. Now proceed by induction on $|M|$ (for all $K_0$): if $M = ()$, $K_0(v) = \mathrm{fold}^V(K_0, ())(v)$; if $M = (p) \mathbin{\Vert} N$, the one-step inclusion and the induction hypothesis on $N$ with initial map $\mathrm{step}_p^V(K_0)$ give $K_0(v) \subseteq \mathrm{step}_p^V(K_0)(v) \subseteq \mathrm{fold}^V(\mathrm{step}_p^V(K_0), N)(v) = \mathrm{fold}^V(K_0, M)(v)$.
+
+(iii) By (i) and (ii), $K_{L_1}^V(v) \subseteq \mathrm{fold}^V(K_{L_1}^V, L_2)(v) = \mathrm{fold}^V(I_V, L_1 \mathbin{\Vert} L_2)(v) = K_{L_1 \mathbin{\Vert} L_2}^V(v)$.
+
+(iv) Applying (iii) with $L_1 = ()$ and $L_2 = L$ gives $v \in \{v\} = K_{()}^V(v) \subseteq K_L^V(v)$.
+\end{proof}
+
+\begin{lemma}[Temporal graph to call list]\label{lem:graph-to-list}
+Let $G = (V, E)$ be a temporal graph with $m = |E|$ temporal edges. Enumerate the $m$ distinct elements of $E$ as $e_1, \dots, e_m$ with $e_i = (p_i, t_i)$ in non-decreasing order of appearance time $t_1 \le t_2 \le \dots \le t_m$ (breaking ties among equal-time edges arbitrarily), and set $L := (p_1, \dots, p_m)$. Then $L$ is a call list on $V$ with $|L| = |E|$, and $(u, v) \in \mathrm{Reach}(G)$ implies $u \in K_L^V(v)$ for all $u, v \in V$.
+\end{lemma}
+
+\begin{proof}
+Each $e_i = (p_i, t_i) \in E$ has $p_i \in \binom{V}{2}$, so $L$ is a call list on $V$ of length $m = |E|$. Observe that if $i, j \in \{1, \dots, m\}$ satisfy $t_i < t_j$, then $i < j$: indeed, if $j \le i$, then non-decreasing time order $t_1 \le \dots \le t_m$ implies $t_j \le t_i$, contradicting $t_i < t_j$.
+
+For $0 \le r \le m$, write $L_r := (p_1, \dots, p_r)$. We prove by induction on $k \ge 1$ that for every journey $(u_0, u_1, \tau_0), \dots, (u_{k-1}, u_k, \tau_{k-1})$ of $G$, there exists an index $i \in \{1, \dots, m\}$ such that $t_i = \tau_{k-1}$ and $u_0 \in K_{L_i}^V(u_k)$.
+
+\emph{Base case $k = 1$.} Since $(\{u_0, u_1\}, \tau_0) \in E$ and $e_1, \dots, e_m$ enumerates $E$, there is $i \in \{1, \dots, m\}$ with $e_i = (\{u_0, u_1\}, \tau_0)$, so $p_i = \{u_0, u_1\}$ and $t_i = \tau_0$. We have $L_i = L_{i-1} \mathbin{\Vert} (\{u_0, u_1\})$ and $u_1 \in \{u_0, u_1\}$, hence by Lemma~\ref{lem:know-basic}(i) and~(iv),
+\[
+K_{L_i}^V(u_1) = \mathrm{step}_{\{u_0, u_1\}}^V(K_{L_{i-1}}^V)(u_1) = K_{L_{i-1}}^V(u_0) \cup K_{L_{i-1}}^V(u_1) \ni u_0.
+\]
+
+\emph{Inductive step $k - 1 \to k$ ($k \ge 2$).} The prefix $(u_0, u_1, \tau_0), \dots, (u_{k-2}, u_{k-1}, \tau_{k-2})$ is a journey of length $k - 1$ in $G$, so the induction hypothesis yields $i \in \{1, \dots, m\}$ with $t_i = \tau_{k-2}$ and $u_0 \in K_{L_i}^V(u_{k-1})$. Since $(\{u_{k-1}, u_k\}, \tau_{k-1}) \in E$, there is $j \in \{1, \dots, m\}$ with $e_j = (\{u_{k-1}, u_k\}, \tau_{k-1})$, so $p_j = \{u_{k-1}, u_k\}$ and $t_j = \tau_{k-1}$. Because the journey is strict, $t_i = \tau_{k-2} < \tau_{k-1} = t_j$, whence $i < j$ by the index observation above, and thus $i \le j - 1$. Writing $L_{j-1} = L_i \mathbin{\Vert} (p_{i+1}, \dots, p_{j-1})$, Lemma~\ref{lem:know-basic}(iii) gives $u_0 \in K_{L_i}^V(u_{k-1}) \subseteq K_{L_{j-1}}^V(u_{k-1})$. Since $L_j = L_{j-1} \mathbin{\Vert} (\{u_{k-1}, u_k\})$ and $u_k \in \{u_{k-1}, u_k\}$, Lemma~\ref{lem:know-basic}(i) yields
+\[
+u_0 \in K_{L_{j-1}}^V(u_{k-1}) \cup K_{L_{j-1}}^V(u_k) = K_{L_j}^V(u_k)
+\]
+with $t_j = \tau_{k-1}$, completing the induction.
+
+Now if $(u, v) \in \mathrm{Reach}(G)$, pick any journey in $G$ from $u$ to $v$, obtain $i \in \{1, \dots, m\}$ with $u \in K_{L_i}^V(v)$, and apply Lemma~\ref{lem:know-basic}(iii) to $L = L_i \mathbin{\Vert} (p_{i+1}, \dots, p_m)$ to conclude $u \in K_L^V(v)$.
+\end{proof}
+
+\begin{lemma}[Repeat-free call list to simple temporal graph]\label{lem:list-to-graph}
+Let $L' = (q_1, \dots, q_\ell)$ be a repeat-free call list on $V$, and define $E' := \{(q_j, j) : j \in \{1, \dots, \ell\}\}$ and $G' := (V, E')$. Then $G'$ is a simple temporal graph on $V$ with $|E'| = \ell$, and for all $u, v \in V$ with $u \ne v$, $u \in K_{L'}^V(v)$ implies $(u, v) \in \mathrm{Reach}(G')$.
+\end{lemma}
+
+\begin{proof}
+Every $(q_j, j) \in E'$ satisfies $q_j \in \binom{V}{2}$ and $j \ge 1$, so $G'$ is a temporal graph on $V$. The map $j \mapsto (q_j, j)$ from $\{1, \dots, \ell\}$ onto $E'$ is injective (since its second coordinate recovers $j$), so $|E'| = \ell$. If $(q_i, i), (q_j, j) \in E'$ satisfy $q_i = q_j$, then repeat-freeness of $L'$ forces $i = j$, so $G'$ is simple.
+
+For $0 \le r \le \ell$, set $L'_r := (q_1, \dots, q_r)$. We prove by induction on $r \in \{0, \dots, \ell\}$ that for all $u, v \in V$ with $u \ne v$, if $u \in K_{L'_r}^V(v)$, then $G'$ has a journey from $u$ to $v$ with last time $t \le r$.
+
+\emph{Base case $r = 0$.} We have $K_{L'_0}^V(v) = K_{()}^V(v) = \{v\}$, which contains no $u \ne v$, so the statement holds vacuously.
+
+\emph{Inductive step $r - 1 \to r$ ($1 \le r \le \ell$).} Let $u, v \in V$ satisfy $u \ne v$ and $u \in K_{L'_r}^V(v)$. Note $L'_r = L'_{r-1} \mathbin{\Vert} (q_r)$ and $(q_r, r) \in E'$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $v \notin q_r$, then $K_{L'_r}^V(v) = \mathrm{step}_{q_r}^V(K_{L'_{r-1}}^V)(v) = K_{L'_{r-1}}^V(v)$, so the induction hypothesis gives a journey in $G'$ from $u$ to $v$ with last time $t \le r - 1 \le r$.
+\item If $v \in q_r$, let $w$ be the unique element of $q_r \setminus \{v\}$, so $q_r = \{v, w\}$ with $w \ne v$ and $u \in K_{L'_r}^V(v) = K_{L'_{r-1}}^V(v) \cup K_{L'_{r-1}}^V(w)$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $u \in K_{L'_{r-1}}^V(v)$, since $u \ne v$, the induction hypothesis gives a journey in $G'$ from $u$ to $v$ with last time $t \le r - 1 \le r$.
+\item If $u \in K_{L'_{r-1}}^V(w)$ and $u = w$, then $(\{u, v\}, r) = (\{w, v\}, r) = (q_r, r) \in E'$, so $(u, v, r)$ is a one-edge journey in $G'$ from $u$ to $v$ with last time $r \le r$.
+\item If $u \in K_{L'_{r-1}}^V(w)$ and $u \ne w$, the induction hypothesis applied to $(u, w)$ yields a journey $(u_0, u_1, \tau_0), \allowbreak \dots, \allowbreak (u_{k-1}, w, \tau_{k-1})$ in $G'$ from $u_0 = u$ to $w$ with $\tau_{k-1} \le r - 1 < r$. Because $(\{w, v\}, r) = (q_r, r) \in E'$ and $\tau_{k-1} < r$, appending $(w, v, r)$ yields a journey in $G'$ from $u$ to $v$ with last time $r \le r$.
+\end{itemize}
+\end{itemize}
+Setting $r = \ell$ gives $L'_\ell = L'$, so $u \ne v$ and $u \in K_{L'}^V(v)$ imply $(u, v) \in \mathrm{Reach}(G')$.
+\end{proof}
+
+\section{Global contraction and uncontraction on call lists}
+
+Fix a finite set $V$ with $|V| \ge 2$ and two distinct vertices $a, b \in V$. Set $V^* := V \setminus \{b\}$; then $|V^*| = |V| - 1$ and $a \in V^*$. Define the contraction map $\pi : V \to V^*$ by
+\[
+\pi(v) := \begin{cases}
+a & \text{if } v = b, \\
+v & \text{if } v \in V \setminus \{b\},
+\end{cases}
+\]
+so $\pi(a) = \pi(b) = a$ (making $a \in V^*$ the contracted vertex representing $\{a, b\}$) and $\pi(v) = v$ for all $v \in V \setminus \{a, b\}$. For $X \subseteq V^*$, write $\pi^{-1}(X) := \{v \in V : \pi(v) \in X\}$. Directly from this definition:
+\begin{enumerate}[label=\textup{(P\arabic*)},leftmargin=*]
+\item $\pi^{-1}(X \cup Y) = \pi^{-1}(X) \cup \pi^{-1}(Y)$ and $X \subseteq Y \implies \pi^{-1}(X) \subseteq \pi^{-1}(Y)$ for all $X, Y \subseteq V^*$;
+\item $\pi^{-1}(\{a\}) = \{a, b\}$, and $\pi^{-1}(\{z\}) = \{z\}$ for every $z \in V \setminus \{a, b\}$ (indeed, $\pi(v) = a$ iff $v = b$ or $v = a$; and for $z \in V \setminus \{a, b\}$, $z \ne a = \pi(b)$, so $\pi(v) = z$ iff $v \ne b$ and $v = z$, i.e., $v = z$);
+\item for $x, y \in V$ with $x \ne y$, we have $\pi(x) = \pi(y) \iff \{x, y\} = \{a, b\}$. Indeed, if $\{x, y\} = \{a, b\}$, then $\pi(x) = a = \pi(y)$. Conversely, suppose $\pi(x) = \pi(y)$ with $x \ne y$. If neither $x$ nor $y$ equals $b$, then $x = \pi(x) = \pi(y) = y$, contradicting $x \ne y$. Thus one of $x, y$ equals $b$: if $x = b$ then $y \ne b$ and $y = \pi(y) = \pi(b) = a$, giving $\{x, y\} = \{a, b\}$; if $y = b$ then $x \ne b$ and $x = \pi(x) = \pi(b) = a$, again giving $\{x, y\} = \{a, b\}$.
+\end{enumerate}
+
+For any call list $M$ on $V$, define the \emph{contracted call list} $M^*$ on $V^*$ recursively by $()^* := ()$ and, for $p = \{x, y\} \in \binom{V}{2}$,
+\[
+(M \mathbin{\Vert} (p))^* := \begin{cases}
+M^* & \text{if } p = \{a, b\}, \\
+M^* \mathbin{\Vert} (\{\pi(x), \pi(y)\}) & \text{if } p \ne \{a, b\}.
+\end{cases}
+\]
+By (P3), whenever $p = \{x, y\} \in \binom{V}{2}$ satisfies $p \ne \{a, b\}$, we have $\pi(x) \ne \pi(y)$, so $\{\pi(x), \pi(y)\} \in \binom{V^*}{2}$ is well-defined and $M^*$ is a call list on $V^*$. Moreover, $|M^*| = |M| - \mathrm{count}_{\{a, b\}}(M)$ for every call list $M$ on $V$: for $M = ()$ both sides are $0$, and appending $p$ adds $0$ to $|M^*|$ and $1$ to $\mathrm{count}_{\{a, b\}}(M)$ when $p = \{a, b\}$, or adds $1$ to $|M^*|$ and $0$ to $\mathrm{count}_{\{a, b\}}(M)$ when $p \ne \{a, b\}$, adding $1$ to $|M^*| + \mathrm{count}_{\{a, b\}}(M)$ in both cases.
+
+\begin{lemma}[Contraction projection invariant]\label{lem:proj}
+For every call list $M$ on $V$ and every $v \in V$,
+\[
+K_M^V(v) \subseteq \pi^{-1}\!\bigl(K_{M^*}^{V^*}(\pi(v))\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $|M|$.
+
+\emph{Base case $M = ()$.} Here $M^* = ()$. For any $v \in V$, we have $\pi(v) \in \{\pi(v)\} = K_{()}^{V^*}(\pi(v))$, so $v \in \pi^{-1}(K_{()}^{V^*}(\pi(v)))$, whence $K_{()}^V(v) = \{v\} \subseteq \pi^{-1}(K_{()}^{V^*}(\pi(v)))$.
+
+\emph{Inductive step $M = N \mathbin{\Vert} (p)$ with $p = \{x, y\} \in \binom{V}{2}$.} Assume $K_N^V(u) \subseteq \pi^{-1}(K_{N^*}^{V^*}(\pi(u)))$ for all $u \in V$.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Case 1: $p = \{a, b\}$.} Then $M^* = N^*$. If $v \notin \{a, b\}$, then $K_M^V(v) = K_N^V(v) \subseteq \pi^{-1}(K_{N^*}^{V^*}(\pi(v))) = \pi^{-1}(K_{M^*}^{V^*}(\pi(v)))$. If $v \in \{a, b\}$, then $\pi(v) = a = \pi(a) = \pi(b)$, so the induction hypothesis at $a$ and $b$ yields
+\[
+K_M^V(v) = K_N^V(a) \cup K_N^V(b) \subseteq \pi^{-1}\!\bigl(K_{N^*}^{V^*}(a)\bigr) \cup \pi^{-1}\!\bigl(K_{N^*}^{V^*}(a)\bigr) = \pi^{-1}\!\bigl(K_{M^*}^{V^*}(\pi(v))\bigr).
+\]
+\item \emph{Case 2: $p \ne \{a, b\}$.} Then $M^* = N^* \mathbin{\Vert} (p^*)$ where $p^* := \{\pi(x), \pi(y)\} \in \binom{V^*}{2}$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $v \notin \{x, y\}$, then $K_M^V(v) = K_N^V(v) \subseteq \pi^{-1}(K_{N^*}^{V^*}(\pi(v)))$ by the induction hypothesis; by Lemma~\ref{lem:know-basic}(iii), $K_{N^*}^{V^*}(\pi(v)) \subseteq K_{N^* \mathbin{\Vert} (p^*)}^{V^*}(\pi(v)) = K_{M^*}^{V^*}(\pi(v))$, so (P1) gives $K_M^V(v) \subseteq \pi^{-1}(K_{M^*}^{V^*}(\pi(v)))$.
+\item If $v \in \{x, y\}$, then $\pi(v) \in \{\pi(x), \pi(y)\} = p^*$, so Lemma~\ref{lem:know-basic}(i) gives $K_{M^*}^{V^*}(\pi(v)) = K_{N^*}^{V^*}(\pi(x)) \cup K_{N^*}^{V^*}(\pi(y))$. Applying the induction hypothesis at $x$ and $y$ and (P1),
+\[
+K_M^V(v) = K_N^V(x) \cup K_N^V(y) \subseteq \pi^{-1}\!\bigl(K_{N^*}^{V^*}(\pi(x))\bigr) \cup \pi^{-1}\!\bigl(K_{N^*}^{V^*}(\pi(y))\bigr) = \pi^{-1}\!\bigl(K_{M^*}^{V^*}(\pi(v))\bigr).\qedhere
+\]
+\end{itemize}
+\end{itemize}
+\end{proof}
+
+Note that because $V^* = V \setminus \{b\} \subseteq V$, every call list on $V^*$ is also a call list on $V$ in which $b$ never appears. The next two lemmas compare $K^{V^*}$ and $K^V$ before and after the first call touching $a$.
+
+\begin{lemma}[Calls avoiding $a$]\label{lem:avoid}
+Let $M$ be a call list on $V^*$ such that $a \notin f$ for every call $f$ in $M$ (so every call of $M$ lies in $\binom{V \setminus \{a, b\}}{2}$). Viewing $M$ also as a call list on $V$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item $K_M^{V^*}(a) = \{a\}$, $K_M^V(a) = \{a\}$, and $K_M^V(b) = \{b\}$;
+\item for every $v \in V \setminus \{a, b\}$, $K_M^V(v) = K_M^{V^*}(v) \subseteq V \setminus \{a, b\}$, and hence $K_M^V(v) = \pi^{-1}(K_M^{V^*}(v))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first prove (i) and $K_M^V(v) = K_M^{V^*}(v) \subseteq V \setminus \{a, b\}$ ($v \in V \setminus \{a, b\}$) by induction on $|M|$.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Base case $M = ()$.} We have $K_{()}^{V^*}(a) = \{a\}$, $K_{()}^V(a) = \{a\}$, $K_{()}^V(b) = \{b\}$, and for $v \in V \setminus \{a, b\}$, $K_{()}^V(v) = \{v\} = K_{()}^{V^*}(v) \subseteq V \setminus \{a, b\}$.
+\item \emph{Inductive step $M = N \mathbin{\Vert} (f)$ with $f = \{x, y\} \in \binom{V \setminus \{a, b\}}{2}$.} Since $a \notin f$ and $b \notin f$, Lemma~\ref{lem:know-basic}(i) gives $K_M^{V^*}(a) = K_N^{V^*}(a) = \{a\}$, $K_M^V(a) = K_N^V(a) = \{a\}$, and $K_M^V(b) = K_N^V(b) = \{b\}$. For $v \in V \setminus \{a, b\}$: if $v \notin f$, then $K_M^V(v) = K_N^V(v) = K_N^{V^*}(v) = K_M^{V^*}(v) \subseteq V \setminus \{a, b\}$ by the induction hypothesis; if $v \in f$, then since $x, y \in V \setminus \{a, b\}$, the induction hypothesis at $x$ and $y$ gives
+\[
+K_M^V(v) = K_N^V(x) \cup K_N^V(y) = K_N^{V^*}(x) \cup K_N^{V^*}(y) = K_M^{V^*}(v) \subseteq V \setminus \{a, b\}.
+\]
+\end{itemize}
+Finally, fix $v \in V \setminus \{a, b\}$. Since $K_M^{V^*}(v) \subseteq V \setminus \{a, b\}$, we have $a \notin K_M^{V^*}(v)$. For any $u \in V$: if $u = b$, then $\pi(b) = a \notin K_M^{V^*}(v)$ while $b \notin V \setminus \{a, b\} \supseteq K_M^{V^*}(v)$; if $u \ne b$, then $\pi(u) = u$. Thus $\pi(u) \in K_M^{V^*}(v) \iff u \in K_M^{V^*}(v)$ for all $u \in V$, giving $\pi^{-1}(K_M^{V^*}(v)) = K_M^{V^*}(v) = K_M^V(v)$.
+\end{proof}
+
+\begin{lemma}[Propagation after synchronization on $V \setminus \{b\}$]\label{lem:sync}
+Let $S_2$ be any call list on $V^* = V \setminus \{b\}$ (viewed also as a call list on $V$), and let $K^* : V^* \to 2^{V^*}$ and $K : V \to 2^V$ satisfy $K(v) = \pi^{-1}(K^*(v))$ for every $v \in V \setminus \{b\}$. Then
+\[
+\mathrm{fold}^V(K, S_2)(v) = \pi^{-1}\!\bigl(\mathrm{fold}^{V^*}(K^*, S_2)(v)\bigr) \qquad \text{for every } v \in V \setminus \{b\}.
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $|S_2|$, for all maps $K^*$ and $K$ satisfying the hypothesis.
+
+\emph{Base case $S_2 = ()$.} Both sides coincide with $K(v) = \pi^{-1}(K^*(v))$ since $\mathrm{fold}^V(K, ()) = K$ and $\mathrm{fold}^{V^*}(K^*, ()) = K^*$.
+
+\emph{Inductive step $S_2 = (f) \mathbin{\Vert} T$ with $f = \{x, y\} \in \binom{V^*}{2}$.} Put $K_1 := \mathrm{step}_f^V(K)$ and $K_1^* := \mathrm{step}_f^{V^*}(K^*)$. For any $v \in V \setminus \{b\}$:
+\begin{itemize}[leftmargin=1.5em]
+\item if $v \notin \{x, y\}$, then $K_1(v) = K(v) = \pi^{-1}(K^*(v)) = \pi^{-1}(K_1^*(v))$;
+\item if $v \in \{x, y\}$, then since $x, y \in V^* = V \setminus \{b\}$, the hypothesis at $x$ and $y$ and (P1) give
+\[
+K_1(v) = K(x) \cup K(y) = \pi^{-1}(K^*(x)) \cup \pi^{-1}(K^*(y)) = \pi^{-1}(K^*(x) \cup K^*(y)) = \pi^{-1}(K_1^*(v)).
+\]
+\end{itemize}
+Hence $K_1$ and $K_1^*$ again satisfy $K_1(v) = \pi^{-1}(K_1^*(v))$ for all $v \in V \setminus \{b\}$, and applying the induction hypothesis to $T$ with $K_1^*$ and $K_1$ concludes the step.
+\end{proof}
+
+\begin{theorem}[Call-list simplification]\label{thm:simplify}
+For every finite set $V$ and every call list $L$ on $V$, there exists a repeat-free call list $L'$ on $V$ such that $|L'| \le |L|$ and $K_L^V(v) \subseteq K_{L'}^V(v)$ for every $v \in V$.
+\end{theorem}
 
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,
-  box/.style={draw,rounded corners=4pt,inner sep=4.6pt,fill=black!4,font=\footnotesize},
+  box/.style={draw,rounded corners=4pt,inner sep=4.5pt,fill=black!4,font=\footnotesize},
   arr/.style={->,thick,>=stealth}]
-  \node[font=\footnotesize,anchor=east] at (-0.35,1.1) {Simple list $S$ on $V^*$:};
-  \node[box] (s1) at (1.15,1.1) {$c^*$-free $\{x, y\}$};
-  \node[box,fill=black!9] (f1) at (4.2,1.1) {first $c^*$-edge $\{c^*, w_0\}$};
-  \node[box] (s2) at (7.75,1.1) {later $\{c^*, w\}$ or $\{x, y\}$};
+  \node[font=\footnotesize,anchor=east] at (-0.3,1.05) {Repeat-free $S$ on $V \setminus \{b\}$:};
+  \node[box] (s1) at (1.15,1.05) {$a$-free calls $S_1$};
+  \node[box,fill=black!9] (f1) at (4.15,1.05) {first $a$-call $\{a, w_0\}$};
+  \node[box] (s2) at (7.35,1.05) {remaining calls $S_2$};
 
-  \node[font=\footnotesize,anchor=east] at (-0.35,-0.25) {Simple list $L'$ on $V$:};
-  \node[box] (l1) at (1.15,-0.25) {unchanged $\{x, y\}$};
-  \node[box,fill=black!9] (b1) at (4.2,-0.25) {$\{b, w_0\},\ \{a, w_0\}$};
-  \node[box] (l2) at (7.75,-0.25) {$\{a, w\}$ or $\{x, y\}$};
-  \node[box,fill=black!9] (end) at (10.35,-0.25) {$\{a, b\}$};
+  \node[font=\footnotesize,anchor=east] at (-0.3,-0.25) {Repeat-free $L'$ on $V$:};
+  \node[box] (l1) at (1.15,-0.25) {unchanged $S_1$};
+  \node[box,fill=black!9] (b1) at (4.15,-0.25) {$\{b, w_0\},\ \{a, w_0\}$};
+  \node[box] (l2) at (7.35,-0.25) {unchanged $S_2$};
+  \node[box,fill=black!9] (end) at (9.75,-0.25) {$\{a, b\}$};
 
   \draw[arr] (s1) -- (l1);
   \draw[arr] (f1) -- node[right,font=\scriptsize]{$+1$} (b1);
   \draw[arr] (s2) -- (l2);
-  \node[font=\scriptsize,text=black!75] at (10.35,0.38) {$+1$ at end};
+  \node[font=\scriptsize,text=black!75] at (9.75,0.38) {$+1$ at end};
 \end{tikzpicture}
 \end{center}
 
-\begin{enumerate}[leftmargin=*,itemsep=5pt]
-\item \textbf{Reduction to ordered edge lists.} Order $\mathcal{E}$ by non-decreasing time $t_1 \le \dots \le t_m$ into an edge list $L = (p_1, \dots, p_m)$ on $V$. Starting from $K_{\emptyset}(v) = \{v\}$, let each edge $\{x, y\}$ update $K(x), K(y) \leftarrow K(x) \cup K(y)$. Since journeys are strict ($t_{i_0} < t_{i_1} < \dots$), every $(u, v) \in \mathrm{Reach}(\mathcal{G})$ satisfies $u \in K_L(v)$; conversely, any repeat-free list $L' = (q_1, \dots, q_\ell)$ defines a simple temporal graph $\mathcal{G}' = (V, \mathcal{E}')$ with $\mathcal{E}' = \{(q_j, j) : j \in [1, \ell]\}$ and $(u, v) \in \mathrm{Reach}(\mathcal{G}')$ whenever $u \ne v$ and $u \in K_{L'}(v)$.
+\begin{proof}
+We proceed by induction on $n := |V| \ge 0$.
 
-\item \textbf{Contraction onto $n - 1$ vertices.} We show by induction on $n$ that every edge list $L$ of length $m$ admits a repeat-free list $L'$ of length $\le m$ with $K_L(v) \subseteq K_{L'}(v)$ for all $v \in V$ (immediate if $n \le 1$ or $L$ is repeat-free). Suppose some edge $\{a, b\}$ occurs at least twice in $L$. Form $V^* = (V \setminus \{a, b\}) \cup \{c^*\}$ ($c^* \notin V$) and let $\pi : V \to V^*$ send $a, b \mapsto c^*$ and fix $V \setminus \{a, b\}$. Deleting all occurrences of $\{a, b\}$ and applying $\pi$ to the remaining edges gives a loopless list $L^*$ on $V^*$ of length $\le m - 2$ satisfying $K_L(v) \subseteq \pi^{-1}(K_{L^*}(\pi(v)))$ by prefix induction (cf.\ Tijdeman, \emph{Nieuw Arch.\ Wisk.}\ 19, 1971). By the induction hypothesis on $V^*$, some repeat-free list $S = (f_1, \dots, f_r)$ on $V^*$ of length $r \le m - 2$ satisfies $K_{L^*}(z) \subseteq K_S(z)$ for all $z \in V^*$.
+If $L$ is already repeat-free---which holds in particular whenever $n \le 1$, since $\binom{V}{2} = \emptyset$ forces $L = ()$---taking $L' := L$ satisfies all requirements.
 
-\item \textbf{Simple uncontraction at cost $\le +2$.} If $c^*$ appears in no edge of $S$, appending $\{a, b\}$ to $S$ gives a repeat-free list $L'$ on $V$ of length $r + 1 < m$. Otherwise let $f_{j_0} = \{c^*, w_0\}$ ($j_0 \in [1, r]$) be the \emph{first} edge of $S$ incident to $c^*$. Obtain $L'$ from $S$ by keeping $c^*$-free edges unchanged, replacing $f_{j_0}$ with $\{b, w_0\}, \{a, w_0\}$, replacing each later $\{c^*, w\}$ ($j > j_0$) with $\{a, w\}$, and appending $\{a, b\}$:
-\begin{itemize}[leftmargin=1.4em,topsep=2pt,itemsep=2pt]
-\item \emph{Length and simplicity:} $|L'| = r + 2 \le m$. Edges inside $V \setminus \{a, b\}$ and edges $\{a, w\}$ are distinct because $S$ is repeat-free, while $b$ appears only in $\{b, w_0\}$ and the final edge $\{a, b\}$.
-\item \emph{Reachability:} Before $j_0$, $K(a)=\{a\}$, $K(b)=\{b\}$, and $K(c^*)=\{c^*\}$. Writing $S_j = (f_1, \dots, f_j)$, at $j_0$ the two edges $\{b, w_0\}, \{a, w_0\}$ give both $a$ and $w_0$ the set
+Suppose now that $n \ge 2$ and $L = (p_1, \dots, p_m)$ is not repeat-free. By definition of repeat-freeness, there exist indices $1 \le i < j \le m$ with $p_i = p_j$. Set $e_0 := p_i \in \binom{V}{2}$ and write $e_0 = \{a, b\}$ ($a \ne b$); since $\{i, j\} \subseteq \{s \in \{1, \dots, m\} : p_s = \{a, b\}\}$ and $i \ne j$, we have $\mathrm{count}_{\{a, b\}}(L) \ge 2$.
+
+Define $V^* := V \setminus \{b\}$ ($|V^*| = n - 1$) and $\pi : V \to V^*$ as above, and form the contracted call list $L^*$ on $V^*$. Then
 \[
-\{a, b\} \cup \pi^{-1}\bigl(K_{S_{j_0-1}}(w_0)\bigr) = \pi^{-1}\bigl(K_{S_{j_0}}(c^*)\bigr).
+|L^*| = |L| - \mathrm{count}_{\{a, b\}}(L) \le |L| - 2.
 \]
-Inductively after $f_r$, $K(v) = \pi^{-1}(K_S(\pi(v)))$ holds for every $v \ne b$, and the final edge $\{a, b\}$ copies $a$'s set $\pi^{-1}(K_S(c^*))$ to $b$.\qedhere
+By the induction hypothesis applied to $V^*$ ($|V^*| = n - 1$) and $L^*$, there exists a repeat-free call list $S = (f_1, \dots, f_r)$ on $V^*$ such that $r = |S| \le |L^*| \le |L| - 2$ and $K_{L^*}^{V^*}(z) \subseteq K_S^{V^*}(z)$ for all $z \in V^*$. Combining Lemma~\ref{lem:proj} with (P1) gives, for every $v \in V$,
+\begin{equation}\label{eq:star-dom}
+K_L^V(v) \subseteq \pi^{-1}\!\bigl(K_{L^*}^{V^*}(\pi(v))\bigr) \subseteq \pi^{-1}\!\bigl(K_S^{V^*}(\pi(v))\bigr).
+\end{equation}
+We now construct $L'$ on $V$ according to whether $a$ appears in any call of $S$.
+
+\smallskip
+\noindent\emph{Case A: $a \notin f_j$ for all $j \in \{1, \dots, r\}$.}
+Every call $f_j$ of $S$ lies in $\binom{V \setminus \{a, b\}}{2} \subseteq \binom{V}{2}$, so $\{a, b\}$ does not occur in $S$. Set $L' := S \mathbin{\Vert} (\{a, b\})$. Because $S$ is repeat-free and $\{a, b\} \notin \{f_1, \dots, f_r\}$, $L'$ is a repeat-free call list on $V$ of length $|L'| = r + 1 \le (|L| - 2) + 1 < |L|$. By Lemma~\ref{lem:avoid} applied to $S$, we have $K_S^{V^*}(a) = \{a\}$, $K_S^V(a) = \{a\}$, $K_S^V(b) = \{b\}$, and $K_S^V(v) = \pi^{-1}(K_S^{V^*}(v))$ for every $v \in V \setminus \{a, b\}$. Applying the final call $\{a, b\}$ via Lemma~\ref{lem:know-basic}(i):
+\begin{itemize}[leftmargin=1.5em]
+\item for $v \in V \setminus \{a, b\}$, $\pi(v) = v$ and $v \notin \{a, b\}$, so $K_{L'}^V(v) = K_S^V(v) = \pi^{-1}(K_S^{V^*}(\pi(v)))$;
+\item for $v \in \{a, b\}$, $\pi(v) = a$, and by (P2), $K_{L'}^V(v) = K_S^V(a) \cup K_S^V(b) = \{a, b\} = \pi^{-1}(\{a\}) = \pi^{-1}(K_S^{V^*}(\pi(v)))$.
+\end{itemize}
+By~\eqref{eq:star-dom}, $K_L^V(v) \subseteq K_{L'}^V(v)$ for all $v \in V$.
+
+\smallskip
+\noindent\emph{Case B: $a \in f_j$ for at least one $j \in \{1, \dots, r\}$.}
+Let $j_0 := \min\{j \in \{1, \dots, r\} : a \in f_j\}$. Since $f_{j_0} \in \binom{V^*}{2}$ contains $a$, we have $f_{j_0} = \{a, w_0\}$ for a unique vertex $w_0 \in V^* \setminus \{a\} = V \setminus \{a, b\}$. Split
+\[
+S = S_1 \mathbin{\Vert} (\{a, w_0\}) \mathbin{\Vert} S_2,
+\]
+where $S_1 := (f_1, \dots, f_{j_0 - 1})$ satisfies $a \notin f$ for every call $f$ in $S_1$, and $S_2 := (f_{j_0 + 1}, \dots, f_r)$. Define
+\[
+L_{\mathrm{pre}} := S_1 \mathbin{\Vert} \bigl(\{b, w_0\},\, \{a, w_0\}\bigr) \mathbin{\Vert} S_2, \qquad L' := L_{\mathrm{pre}} \mathbin{\Vert} (\{a, b\}).
+\]
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \emph{Validity and length.} Since $w_0 \in V \setminus \{a, b\}$, we have $w_0 \ne b$ and $w_0 \ne a$, so $\{b, w_0\}, \{a, w_0\}, \{a, b\} \in \binom{V}{2}$, while all calls of $S_1$ and $S_2$ lie in $\binom{V^*}{2} \subseteq \binom{V}{2}$. Moreover $|S| = |S_1| + 1 + |S_2| = r$, so $|L_{\mathrm{pre}}| = |S_1| + 2 + |S_2| = r + 1$ and $|L'| = r + 2 \le (|L| - 2) + 2 = |L|$.
+
+\item \emph{Repeat-freeness of $L'$.} Deleting $\{b, w_0\}$ and the final $\{a, b\}$ from $L'$ recovers $S_1 \mathbin{\Vert} (\{a, w_0\}) \mathbin{\Vert} S_2 = S$, which is repeat-free by choice of $S$, and every call of $S$ lies in $\binom{V \setminus \{b\}}{2}$ and therefore does not contain $b$. Both $\{b, w_0\}$ and $\{a, b\}$ contain $b$, so neither equals any call of $S$; and $\{b, w_0\} \ne \{a, b\}$ because $w_0 \notin \{a, b\}$ implies $w_0 \ne a$. Hence all calls of $L'$ are pairwise distinct.
+
+\item \emph{Knowledge domination.} By Lemma~\ref{lem:avoid} applied to $S_1$,
+\[
+K_{S_1}^{V^*}(a) = \{a\}, \qquad K_{S_1}^V(a) = \{a\}, \qquad K_{S_1}^V(b) = \{b\},
+\]
+and $K_{S_1}^V(v) = \pi^{-1}(K_{S_1}^{V^*}(v))$ for all $v \in V \setminus \{a, b\}$; in particular, setting $W_0 := K_{S_1}^V(w_0)$, we have $W_0 = \pi^{-1}(K_{S_1}^{V^*}(w_0))$ since $w_0 \in V \setminus \{a, b\}$.
+
+Put $K_{\mathrm{mid}}^* := K_{S_1 \mathbin{\Vert} (\{a, w_0\})}^{V^*} = \mathrm{step}_{\{a, w_0\}}^{V^*}(K_{S_1}^{V^*})$ and $K_{\mathrm{mid}} := K_{S_1 \mathbin{\Vert} (\{b, w_0\}, \{a, w_0\})}^V$. We verify that $K_{\mathrm{mid}}(v) = \pi^{-1}(K_{\mathrm{mid}}^*(v))$ for every $v \in V \setminus \{b\}$:
+\begin{itemize}[leftmargin=1.5em]
+\item On $V^*$, we have $K_{\mathrm{mid}}^*(a) = K_{\mathrm{mid}}^*(w_0) = K_{S_1}^{V^*}(a) \cup K_{S_1}^{V^*}(w_0) = \{a\} \cup K_{S_1}^{V^*}(w_0)$, whose $\pi^{-1}$-preimage is $\pi^{-1}(\{a\}) \cup \pi^{-1}(K_{S_1}^{V^*}(w_0)) = \{a, b\} \cup W_0$ by (P1) and (P2), whereas $K_{\mathrm{mid}}^*(z) = K_{S_1}^{V^*}(z)$ for every $z \in V^* \setminus \{a, w_0\} = V \setminus \{a, b, w_0\}$.
+\item On $V$, write $K_1 := \mathrm{step}_{\{b, w_0\}}^V(K_{S_1}^V)$, so $K_{\mathrm{mid}} = \mathrm{step}_{\{a, w_0\}}^V(K_1)$ by Lemma~\ref{lem:know-basic}(i). Since $a \notin \{b, w_0\}$, $K_1(a) = K_{S_1}^V(a) = \{a\}$; since $w_0 \in \{b, w_0\}$, $K_1(w_0) = K_{S_1}^V(b) \cup K_{S_1}^V(w_0) = \{b\} \cup W_0$; and for $v \in V \setminus \{a, b, w_0\}$, $K_1(v) = K_{S_1}^V(v)$. Applying $\mathrm{step}_{\{a, w_0\}}^V$ to $K_1$:
+\begin{itemize}[leftmargin=1.5em]
+\item for $v \in \{a, w_0\}$, $K_{\mathrm{mid}}(v) = K_1(a) \cup K_1(w_0) = \{a\} \cup (\{b\} \cup W_0) = \{a, b\} \cup W_0 = \pi^{-1}(K_{\mathrm{mid}}^*(v))$;
+\item for $v \in V \setminus \{a, b, w_0\}$, $v \notin \{a, w_0\}$, so $K_{\mathrm{mid}}(v) = K_1(v) = K_{S_1}^V(v) = \pi^{-1}(K_{S_1}^{V^*}(v)) = \pi^{-1}(K_{\mathrm{mid}}^*(v))$.
+\end{itemize}
+\end{itemize}
+Thus $K_{\mathrm{mid}}(v) = \pi^{-1}(K_{\mathrm{mid}}^*(v))$ holds for every $v \in V \setminus \{b\}$.
+
+By Lemma~\ref{lem:know-basic}(i), $K_S^{V^*} = \mathrm{fold}^{V^*}(K_{\mathrm{mid}}^*, S_2)$ and $K_{L_{\mathrm{pre}}}^V = \mathrm{fold}^V(K_{\mathrm{mid}}, S_2)$. Applying Lemma~\ref{lem:sync} yields
+\[
+K_{L_{\mathrm{pre}}}^V(v) = \pi^{-1}\!\bigl(K_S^{V^*}(v)\bigr) \qquad \text{for every } v \in V \setminus \{b\}.
+\]
+In particular, $K_{L_{\mathrm{pre}}}^V(a) = \pi^{-1}(K_S^{V^*}(a))$. Now execute the final call $\{a, b\}$ of $L' = L_{\mathrm{pre}} \mathbin{\Vert} (\{a, b\})$:
+\begin{itemize}[leftmargin=1.5em]
+\item for $v \in V \setminus \{a, b\}$, $\pi(v) = v$ and $v \notin \{a, b\}$, so $K_{L'}^V(v) = K_{L_{\mathrm{pre}}}^V(v) = \pi^{-1}(K_S^{V^*}(\pi(v))) \supseteq K_L^V(v)$ by~\eqref{eq:star-dom};
+\item for $v \in \{a, b\}$, $\pi(v) = a$, and $K_{L'}^V(v) = K_{L_{\mathrm{pre}}}^V(a) \cup K_{L_{\mathrm{pre}}}^V(b) \supseteq K_{L_{\mathrm{pre}}}^V(a) = \pi^{-1}(K_S^{V^*}(\pi(v))) \supseteq K_L^V(v)$ by~\eqref{eq:star-dom}.\qedhere
 \end{itemize}
 \end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(1) Let $G = (V, E)$ be a temporal graph. Lemma~\ref{lem:graph-to-list} gives a call list $L$ on $V$ with $|L| = |E|$ such that $(u, v) \in \mathrm{Reach}(G)$ implies $u \in K_L^V(v)$. Theorem~\ref{thm:simplify} gives a repeat-free call list $L'$ on $V$ with $|L'| \le |L| = |E|$ and $K_L^V(v) \subseteq K_{L'}^V(v)$ for all $v \in V$. Lemma~\ref{lem:list-to-graph} applied to $L'$ produces a simple temporal graph $G' = (V, E')$ with $|E'| = |L'| \le |E|$ such that whenever $(u, v) \in \mathrm{Reach}(G)$ and $u \ne v$, we have $u \in K_L^V(v) \subseteq K_{L'}^V(v)$ and hence $(u, v) \in \mathrm{Reach}(G')$.
+
+(2) Let $R = (V, A)$ be an instance of \textsc{MinCRS}. Define $E_{\mathrm{all}} := \{(p, 1) : p \in \binom{V}{2}\}$ and $G_{\mathrm{all}} := (V, E_{\mathrm{all}})$. Every element of $E_{\mathrm{all}}$ belongs to $\binom{V}{2} \times \mathbb{N}^*$, so $G_{\mathrm{all}}$ is a temporal graph on $V$. For every arc $(u, v) \in A$, looplessness of $R$ gives $u \ne v$, so $(\{u, v\}, 1) \in E_{\mathrm{all}}$ and $(u, v, 1)$ is a one-edge journey from $u$ to $v$, placing $(u, v) \in \mathrm{Reach}(G_{\mathrm{all}})$. Hence $G_{\mathrm{all}}$ is a solution for $R$, and the set $\{|E_H| : H = (V, E_H) \text{ is a solution for } R\} \subseteq \mathbb{N}$ is nonempty. Let $G_0 = (V, E_0)$ be a solution for $R$ attaining the minimum of this set.
+
+By part~(1) applied to $G_0$, there exists a simple temporal graph $G' = (V, E')$ on $V$ with $|E'| \le |E_0|$ such that every $(u, v) \in \mathrm{Reach}(G_0)$ with $u \ne v$ lies in $\mathrm{Reach}(G')$. For each $(u, v) \in A$, we have $u \ne v$ and $(u, v) \in \mathrm{Reach}(G_0)$ since $G_0$ is a solution for $R$, whence $(u, v) \in \mathrm{Reach}(G')$; thus $G'$ is a solution for $R$. For any solution $H = (V, E_H)$ of $R$, minimality of $|E_0|$ gives $|E'| \le |E_0| \le |E_H|$. Therefore $G'$ is a simple optimal solution for $R$.
 \end{proof}
 
 \nocite{LeanRepo}
@@ -88,8 +351,9 @@ T.~Bellitto, J.~Bouton Popper, J.~Cauvi, B.~Escoffier, and R.~Maistre-Matus,
 in Proc.\ 5th Symposium on Algorithmic Foundations of Dynamic Networks (SAND 2026), LIPIcs, vol.~373, paper~15, 2026 (\texttt{doi:10.4230/LIPIcs.SAND.2026.15}; \texttt{arXiv:2604.27227}).
 
 \bibitem{LeanRepo}
-Companion Lean 4 formalization,
-\url{https://github.com/linhle123/bellitto-temporal-graphs-mincrs}.
+L.~V.~H.~Le,
+\emph{Lean 4 formalization of simple optimal solutions for} \textsc{MinCRS},
+\url{https://github.com/linh-math-proofs/bellitto-temporal-graphs-mincrs}.
 
 \end{thebibliography}
 
