@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work or its formalization, please cite it as below."
+title: "Every Instance of MinCRS Admits a Simple Optimal Solution (Bellitto et al. 2026)"
+type: software
+authors:
+  - given-names: "Linh V. H."
+    family-names: "Le"
+    orcid: "https://orcid.org/0009-0009-4743-5806"
+abstract: "Complete, sorry-free Lean 4 / Mathlib formalization proving the Section 5 conjecture of Bellitto, Bouton Popper, Cauvi, Escoffier, and Maistre-Matus (\"Designing Sparse Temporal Graphs Satisfying Connectivity Requirements\", SAND 2026, arXiv:2604.27227): every instance of Minimum Connectivity Requirement Satisfiability (MinCRS) on a loopless request digraph admits a simple optimal temporal graph (at most one appearance time per unordered vertex pair)."
+license: "Apache-2.0"
+repository-code: "https://github.com/linh-math-proofs/bellitto-temporal-graphs-mincrs"
+date-released: "2026-12-11"
+keywords:
+  - "mathematics"
+  - "Lean 4"
+  - "Mathlib"
+  - "formal verification"
+references:
+  - type: article
+    title: "Designing Sparse Temporal Graphs Satisfying Connectivity Requirements"
+    identifiers:
+      - type: other
+        value: "arXiv:2604.27227"
+        description: "arXiv identifier of the source problem"
+    url: "https://arxiv.org/abs/2604.27227"
