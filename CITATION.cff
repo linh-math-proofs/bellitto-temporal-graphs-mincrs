@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
 title: "Every Instance of MinCRS Admits a Simple Optimal Solution (Bellitto et al. 2026)"
+version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
@@ -17,7 +18,19 @@ keywords:
   - "formal verification"
 references:
   - type: article
-    title: "Designing Sparse Temporal Graphs Satisfying Connectivity Requirements"
+    title: "Designing sparse temporal graphs satisfying connectivity requirements"
+    authors:
+      - given-names: "Thomas"
+        family-names: "Bellitto"
+      - given-names: "Jules Bouton"
+        family-names: "Popper"
+      - given-names: "Justine"
+        family-names: "Cauvi"
+      - given-names: "Bruno"
+        family-names: "Escoffier"
+      - given-names: "Raphaëlle"
+        family-names: "Maistre-Matus"
+    year: 2026
     identifiers:
       - type: other
         value: "arXiv:2604.27227"
